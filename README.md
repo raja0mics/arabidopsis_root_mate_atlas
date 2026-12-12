@@ -1,0 +1,66 @@
+# Single-cell atlas of MATE transporters in the Arabidopsis root
+
+Portfolio project (Raja Ram Kisku). It maps the Arabidopsis MATE (DTX) transporter family
+across root cell types and developmental trajectories in a public single-cell root atlas.
+It then builds and validates an ML model that ranks transporters by how strongly they are
+associated with root specialized-metabolism pathways. The model's outputs are
+**predictions**, and the validation section states how far they can be trusted.
+
+## Data and citation
+
+- Shahan R, Hsu C-W, Nolan TM, *et al.* (2022) A single-cell Arabidopsis root atlas reveals
+  developmental trajectories in wild-type and cell identity mutants. *Dev Cell* 57:543-560.
+  doi:[10.1016/j.devcel.2022.01.008](https://doi.org/10.1016/j.devcel.2022.01.008)
+- NCBI GEO [GSE152766](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152766):
+  per-sample filtered spliced/unspliced count matrices.
+- EBI Single Cell Expression Atlas
+  [E-GEOD-152766](https://www.ebi.ac.uk/gxa/sc/experiments/E-GEOD-152766): EBI's own
+  re-processing of the reads (Alevin, Ensembl 51 / TAIR10) as one AnnData file.
+- Paper supplement (Europe PMC, PMC9014886). Data S3 holds the per-cell metadata of the
+  wild-type atlas.
+
+`bash scripts/download_data.sh` fetches every input listed in
+`config/download_manifest.tsv` into `data/raw/`, which git ignores, and writes md5 checksums.
+The download is about 3.6 GB. Raw reads (PRJNA640389, about 310 GB) are not used.
+
+## Layout
+
+```
+config/       config.yaml (all paths and parameters), download_manifest.tsv
+scripts/      download_data.sh, then numbered analysis steps 01_, 02_, ...
+src/mate_atlas/  reusable functions (installed with `pip install -e .`)
+notebooks/    numbered narrative notebooks, executed top to bottom
+results/      figures/ and tables/ (small outputs only)
+data/         git-ignored: raw/, interim/, processed/, reference/
+```
+
+## Environment
+
+```bash
+conda env create -f environment.yml
+conda activate mate-atlas
+pip install --no-deps --no-build-isolation -e .
+```
+
+`environment.yml` pins the direct dependencies. `environment.lock.yml` is the full export.
+Versions used (solved 2026-12-12):
+
+| package | version | package | version |
+|---|---|---|---|
+| python | 3.12.16 | scikit-learn | 1.10.0 |
+| scanpy | 1.12.5 | matplotlib | 3.11.2 |
+| anndata | 0.13.5 | seaborn | 0.13.2 |
+| numpy | 2.5.5 | hmmer | 3.4 |
+| scipy | 1.18.1 | pyhmmer | 0.12.3 |
+| pandas | 3.1.2 | leidenalg | 0.12.0 |
+| h5py | 3.16.0 | umap-learn | 0.6.0 |
+
+Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices stay sparse.
+
+## Status
+
+- [x] Inspect the available downloads
+- [ ] Reproduce the atlas cell types, FRD3 in vascular/pericycle cells and TT12 largely absent from the root
+- [ ] Identify MATE genes (HMMER, Pfam MatE) and reconcile the count with the published 56-58
+- [ ] MATE expression across cell types and developmental zones
+- [ ] ML ranking with held-out validation (ROC/PR curves, baselines, limitations)

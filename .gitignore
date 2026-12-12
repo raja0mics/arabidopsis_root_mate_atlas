@@ -1,0 +1,21 @@
+# data and large outputs are never committed
+data/
+logs/
+*.h5ad
+*.rds
+*.rds.gz
+*.mtx
+*.mtx.gz
+*.loom
+
+# python / jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.ruff_cache/
+*.egg-info/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,28 @@
+# All paths and parameters live here. Paths are relative to the repository root.
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  reference: data/reference
+  figures: results/figures
+  tables: results/tables
+  download_manifest: config/download_manifest.tsv
+
+inputs:
+  ebi_h5ad: data/raw/ebi/E-GEOD-152766.project.h5ad
+  ebi_cell_metadata: data/raw/ebi/E-GEOD-152766.cell_metadata.tsv
+  ebi_sdrf: data/raw/ebi/E-GEOD-152766.sdrf.txt
+  geo_soft: data/raw/geo/GSE152766_family.soft.gz
+  geo_mtx_glob: data/raw/geo/GSM*_mtx.tar.gz
+
+# Wild-type samples GEO marks "use for atlas: Yes" (Benfey lab). The three external
+# WT samples in the published atlas (dc1, dc2 from GSE123818; pp1 from GSE123013)
+# are not in the EBI object.
+samples:
+  atlas_wt: [sc_1, sc_9_at, sc_10_at, sc_11, sc_12, sc_30, sc_31, sc_37, sc_40, sc_51, col0, tnw1, tnw2]
+  wt_not_in_atlas: [sc_20, sc_21]
+  mutants: {scr-4: [sc_25, sc_36], shr-2: [sc_52, sc_53]}
+  notes:
+    sc_9_at: "library also contains rice (Oryza sativa) root cells"
+
+seed: 0
