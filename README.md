@@ -15,13 +15,19 @@ associated with root specialized-metabolism pathways. The model's outputs are
   per-sample filtered spliced/unspliced count matrices.
 - EBI Single Cell Expression Atlas
   [E-GEOD-152766](https://www.ebi.ac.uk/gxa/sc/experiments/E-GEOD-152766): EBI's own
-  re-processing of the reads (Alevin, Ensembl 51 / TAIR10) as one AnnData file.
-- Paper supplement (Europe PMC, PMC9014886). Data S3 holds the per-cell metadata of the
-  wild-type atlas.
+  re-processing of the reads (Alevin, Ensembl 51 / TAIR10): filtered count matrix, cell
+  metadata with the authors' 12 cell-type labels.
+- Paper supplement, Data S3 (per-cell metadata of the wild-type atlas). PMC blocks scripted
+  downloads, so fetch `NIHMS1780093-supplement-2.xls` by hand from
+  [PMC9014886](https://pmc.ncbi.nlm.nih.gov/articles/PMC9014886/) into `data/raw/paper/`.
+
+Note: EBI's `E-GEOD-152766.project.h5ad` is truncated on the server (its HDF5 header expects
+9.35 GB but the file is 1.09 GB; checked 2026-12-12). This project uses EBI's filtered
+raw-count MatrixMarket files instead.
 
 `bash scripts/download_data.sh` fetches every input listed in
 `config/download_manifest.tsv` into `data/raw/`, which git ignores, and writes md5 checksums.
-The download is about 3.6 GB. Raw reads (PRJNA640389, about 310 GB) are not used.
+The download is about 2.3 GB. Raw reads (PRJNA640389, about 310 GB) are not used.
 
 ## Layout
 

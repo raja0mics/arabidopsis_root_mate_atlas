@@ -9,7 +9,9 @@ paths:
   download_manifest: config/download_manifest.tsv
 
 inputs:
-  ebi_h5ad: data/raw/ebi/E-GEOD-152766.project.h5ad
+  ebi_counts_mtx: data/raw/ebi/E-GEOD-152766.aggregated_filtered_counts.mtx.gz
+  ebi_counts_genes: data/raw/ebi/E-GEOD-152766.aggregated_filtered_counts.mtx_rows.gz
+  ebi_counts_cells: data/raw/ebi/E-GEOD-152766.aggregated_filtered_counts.mtx_cols.gz
   ebi_cell_metadata: data/raw/ebi/E-GEOD-152766.cell_metadata.tsv
   ebi_sdrf: data/raw/ebi/E-GEOD-152766.sdrf.txt
   geo_soft: data/raw/geo/GSE152766_family.soft.gz

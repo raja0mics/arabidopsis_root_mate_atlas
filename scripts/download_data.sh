@@ -22,7 +22,13 @@ mkdir -p "${RAW_DIR}"
 
 remote_size() {
     # Content-Length after following redirects; empty if the server does not report it.
-    curl -sIL "$1" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}'
+    # Retries because the EBI server sometimes refuses a connection (curl exit 7).
+    local headers=""
+    for _ in 1 2 3 4 5; do
+        if headers="$(curl -sIL --max-time 60 "$1")"; then break; fi
+        sleep 10
+    done
+    printf "%s" "${headers}" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}'
 }
 
 grep -v '^#' "${MANIFEST}" | while IFS=$'\t' read -r source url dest; do
@@ -60,5 +66,5 @@ grep -v '^#' "${MANIFEST}" | while IFS=$'\t' read -r source url dest; do
 done
 
 echo "Computing md5 checksums..."
-(cd "${RAW_DIR}" && find ebi geo paper -type f ! -name "*.part" -print0 | sort -z | xargs -0 md5sum > MD5SUMS.txt)
+(cd "${RAW_DIR}" && find ebi geo $(test -d paper && echo paper) -type f ! -name "*.part" -print0 | sort -z | xargs -0 md5sum > MD5SUMS.txt)
 echo "Done. Checksums in ${RAW_DIR}/MD5SUMS.txt"
