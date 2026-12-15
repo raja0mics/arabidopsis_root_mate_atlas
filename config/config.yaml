@@ -15,12 +15,16 @@ inputs:
   ebi_cell_metadata: data/raw/ebi/E-GEOD-152766.cell_metadata.tsv
   ebi_sdrf: data/raw/ebi/E-GEOD-152766.sdrf.txt
   geo_soft: data/raw/geo/GSE152766_family.soft.gz
+  geo_mtx_glob: data/raw/geo/GSM*_mtx.tar.gz
   # Data S3 from the publisher (Cell Press mmc3.zip), downloaded by hand and unzipped
   data_s3: data/raw/paper/mmc3/SuppData3_complete.xltx
 
 interim:
   atlas_cell_metadata: data/interim/atlas_cell_metadata.tsv.gz
-  geo_mtx_glob: data/raw/geo/GSM*_mtx.tar.gz
+
+processed:
+  wt_atlas_counts: data/processed/wt_atlas_counts.h5ad
+  wt_atlas_embedded: data/processed/wt_atlas_embedded.h5ad
 
 # Wild-type samples GEO marks "use for atlas: Yes" (Benfey lab). The three external
 # WT samples in the published atlas (dc1, dc2 from GSE123818; pp1 from GSE123013)
@@ -33,3 +37,18 @@ samples:
     sc_9_at: "library also contains rice (Oryza sativa) root cells"
 
 seed: 0
+
+# Genes used to check that the rebuilt atlas reproduces published biology (step 03).
+# "expected" lists the celltype.anno value(s) where the gene is known to be highest.
+known_markers:
+  - {symbol: WOX5, gene_id: AT3G11260, expected: [Quiescent Center]}
+  - {symbol: SCR, gene_id: AT3G54220, expected: [Endodermis, Quiescent Center]}
+  - {symbol: GL2, gene_id: AT1G79840, expected: [Atrichoblast]}
+  - {symbol: COBL9, gene_id: AT5G49270, expected: [Trichoblast]}
+  - {symbol: SMB, gene_id: AT1G79580, expected: [Lateral Root Cap, Columella]}
+  - {symbol: VND7, gene_id: AT1G71930, expected: [Protoxylem, Metaxylem]}
+  - {symbol: APL, gene_id: AT1G79430, expected: [Protophloem, Metaphloem & Companion Cell]}
+
+reproduce_genes:
+  - {symbol: FRD3, gene_id: AT3G08040}   # expected: pericycle / vascular cylinder
+  - {symbol: TT12, gene_id: AT3G59030}   # expected: largely absent from root (seed coat)

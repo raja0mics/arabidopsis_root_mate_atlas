@@ -1,0 +1,8 @@
+group	n_cells	pct_expressing	mean_log_expr
+Meristem	18405	0.9725618	0.0036206606
+Maturation	18475	0.96887684	0.0035446738
+Elongation	35829	0.9601161	0.0048424206
+Proximal Lateral Root Cap	10742	0.5026997	0.0037570496
+Proximal Columella	1384	0.28901735	0.0031894976
+Distal Columella	6056	0.21466315	0.0016871387
+Distal Lateral Root Cap	5208	0.17281106	0.0015711028

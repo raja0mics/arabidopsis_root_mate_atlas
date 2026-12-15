@@ -6,18 +6,18 @@ build-backend = "setuptools.build_meta"
 name = "mate_atlas"
 version = "0.1.0"
 description = "Single-cell atlas of MATE transporters in the Arabidopsis root"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.black]
 line-length = 99
-target-version = ["py312"]
+target-version = ["py313"]
 
 [tool.ruff]
 line-length = 99
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

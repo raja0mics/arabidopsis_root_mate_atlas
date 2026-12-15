@@ -51,13 +51,13 @@ pip install --no-deps --no-build-isolation -e .
 ```
 
 `environment.yml` pins the direct dependencies. `environment.lock.yml` is the full export.
-Versions used (solved 2026-12-12):
+Versions used (solved 2026-12-15):
 
 | package | version | package | version |
 |---|---|---|---|
-| python | 3.12.16 | scikit-learn | 1.10.0 |
-| scanpy | 1.12.5 | matplotlib | 3.11.2 |
-| anndata | 0.13.5 | seaborn | 0.13.2 |
+| python | 3.13.18 | scikit-learn | 1.10.0 |
+| scanpy | 1.13.1 | matplotlib | 3.11.2 |
+| anndata | 0.14.0 | seaborn | 0.13.2 |
 | numpy | 2.5.5 | hmmer | 3.4 |
 | scipy | 1.18.1 | pyhmmer | 0.12.3 |
 | pandas | 3.1.2 | leidenalg | 0.12.0 |
@@ -70,7 +70,9 @@ Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices
 
 - [x] Inspect the available downloads
 - [x] Convert the authors' per-cell atlas annotations (Data S3)
-- [ ] Reproduce the atlas cell types, FRD3 in vascular/pericycle cells and TT12 largely absent from the root
+- [x] Rebuild the wild-type atlas (13 of 16 samples; 96,099 cells; UMI totals match Data S3 for every cell)
+- [x] Reproduce the atlas cell types, FRD3 in vascular/pericycle cells and TT12 largely absent from the root
+  (step 03; see results/tables/03_* and results/figures/03_reproduce_atlas/)
 - [ ] Identify MATE genes (HMMER, Pfam MatE) and reconcile the count with the published 56-58
 - [ ] MATE expression across cell types and developmental zones
 - [ ] ML ranking with held-out validation (ROC/PR curves, baselines, limitations)

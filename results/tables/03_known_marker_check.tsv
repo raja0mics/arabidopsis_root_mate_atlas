@@ -1,0 +1,8 @@
+symbol	gene_id	expected	top_celltype_by_mean	matches
+WOX5	AT3G11260	Quiescent Center	Cortex	False
+SCR	AT3G54220	Endodermis; Quiescent Center	Endodermis	True
+GL2	AT1G79840	Atrichoblast	Atrichoblast	True
+COBL9	AT5G49270	Trichoblast	Trichoblast	True
+SMB	AT1G79580	Lateral Root Cap; Columella	Quiescent Center	False
+VND7	AT1G71930	Protoxylem; Metaxylem	Protoxylem	True
+APL	AT1G79430	Protophloem; Metaphloem & Companion Cell	Protophloem	True

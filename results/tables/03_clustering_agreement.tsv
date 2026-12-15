@@ -1,0 +1,2 @@
+n_cells	n_leiden_clusters	ari_vs_celltype_anno	median_cluster_purity	min_cluster_purity
+96099	31	0.45356548326538515	0.9624591947769314	0.30324909747292417
