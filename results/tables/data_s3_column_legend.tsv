@@ -1,0 +1,61 @@
+column	description
+cell_barcode_id	Cell barcode identity
+orig.ident	Sample name where the cell is originally from
+nCount_RNA	Total raw UMI counts
+nFeature_RNA	Total number of genes detected
+nCount_spliced_RNA	Total raw UMI counts for spliced mRNA
+nFeature_spliced_RNA	Total number of genes detected for spliced mRNA
+nCount_unspliced_RNA	Total raw UMI counts for unspliced mRNA
+nFeature_unspliced_RNA	Total number of genes detected for unspliced mRNA
+percent.mt	Percentage of mitochondrial expression
+percent.cp	Percentage of chloroplast expression
+nCount_SCT	Total SCT normalized UMI counts
+nFeature_SCT	Total number of genes detected for SCT normalized counts
+nCount_spliced_SCT	Total SCT normalized UMI counts for spliced mRNA
+nFeature_spliced_SCT	Total number of genes detected for SCT normalized spliced mRNA counts
+nCount_unspliced_SCT	Total SCT normalized UMI counts for unspliced mRNA
+nFeature_unspliced_SCT	Total number of genes detected for SCT normalized unspliced mRNA counts
+celltype.ID	Correlation annotation for cell type using bulk RNA seq as reference (Spearman)
+timezone.ID	Correlation annotation for time zone using bulk RNA seq as reference (Spearman)
+celltype.cor	Correlation coefficient of correlation annotation for cell type using bulk RNA seq as reference  (Spearman)
+timezone.cor	Correlation coefficient of correlation annotation for time zone using bulk RNA seq as reference  (Spearman)
+celltype.pvalue	P-value of correlation annotation for cell type using bulk RNA seq as reference  (Spearman)
+timezone.pvalue	P-value of correlation annotation for time zone using bulk RNA seq as reference  (Spearman)
+celltype.ID.P	Correlation annotation for cell type using bulk RNA seq as reference (Pearson)
+timezone.ID.P	Correlation annotation for time zone using bulk RNA seq as reference (Pearson)
+celltype.cor.P	Correlation coefficient of correlation annotation for cell type using bulk RNA seq as reference (Pearson)
+timezone.cor.P	Correlation coefficient of correlation annotation for time zone using bulk RNA seq as reference (Pearson)
+celltype.pvalue.P	P-value of correlation annotation for cell type using bulk RNA seq as reference (Pearson)
+timezone.pvalue.P	P-value of correlation annotation for time zone using bulk RNA seq as reference (Pearson)
+Rad.ID	Correlation annotation for cell type using microarray data as reference (Spearman)
+Long.ID	Correlation annotation for time zone using microarray data  as reference (Spearman)
+Rad.cor	Correlation coefficient of correlation annotation for cell type using microarray data  as reference  (Spearman)
+Long.cor	Correlation coefficient of correlation annotation for time zone using microarray data  as reference  (Spearman)
+Rad.pvalue	P-value of correlation annotation for cell type using microarray data as reference  (Spearman)
+Long.pvalue	P-value of correlation annotation for time zone using microarray data as reference  (Spearman)
+Rad.ID.P	Correlation annotation for cell type using microarray data as reference (Pearson)
+Long.ID.P	Correlation annotation for time zone using microarray data as reference (Pearson)
+Rad.cor.P	Correlation coefficient of correlation annotation for cell type using microarray data as reference (Pearson)
+Long.cor.P	Correlation coefficient of correlation annotation for time zone using microarray data as reference (Pearson)
+Rad.pvalue.P	P-value of correlation annotation for cell type using microarray data as reference (Pearson)
+Long.pvalue.P	P-value of correlation annotation for time zone using microarray data as reference (Pearson)
+ici_celltype	ICI annotation
+ici_celltype_score	ICI score
+ici_celltype_p_val	P-value of ICI score
+ici_celltype_score_norm	Normalized ICI score
+ici_celltype_p_adj	Adjusted p-value of ICI score
+ici_celltype_significance	Whether an ICI annottaion is significant or not (significance level = 0.05)
+ici_significance	Whether an ICI annottaion is significant or not (significance level = 0.01)
+celltype.ID.P_significance	Whether a correlation annottaion for cell type using bulk RNA seq as reference is significant or not (significance level = 0.01)
+celltype.cor.P_significance	Whether a correlation coefficient of correlation annottaion for cell type using bulk RNA seq as reference is significant or not (coefficient >= 0.6)
+Rad.ID.P_significance	Whether a correlation annottaion for cell type using microarray as reference is significant or not (significance level = 0.01)
+Rad.cor.P_significance	Whether a correlation coefficient of correlation annottaion for cell type using microarray as reference is significant or not (coefficient >= 0.6)
+score.anno	Marker annotation using averaged z-score of markers
+escore.crude.anno	Marker annotation using SEMITONES
+novo.anno	Spatial mapping annotation using novoSpaRc
+cb.anno	Consensus annotation
+celltype.anno	Final annotation for cell type
+time.anno	Final annotation for developemental state
+consensus.time	Consensus time
+consensus.time.group	Annotation of 10 groups representing developmental states based on consensus time
+branch.anno	Annotation for branches of bifurcantion

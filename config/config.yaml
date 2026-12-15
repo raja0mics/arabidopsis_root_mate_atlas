@@ -15,6 +15,11 @@ inputs:
   ebi_cell_metadata: data/raw/ebi/E-GEOD-152766.cell_metadata.tsv
   ebi_sdrf: data/raw/ebi/E-GEOD-152766.sdrf.txt
   geo_soft: data/raw/geo/GSE152766_family.soft.gz
+  # Data S3 from the publisher (Cell Press mmc3.zip), downloaded by hand and unzipped
+  data_s3: data/raw/paper/mmc3/SuppData3_complete.xltx
+
+interim:
+  atlas_cell_metadata: data/interim/atlas_cell_metadata.tsv.gz
   geo_mtx_glob: data/raw/geo/GSM*_mtx.tar.gz
 
 # Wild-type samples GEO marks "use for atlas: Yes" (Benfey lab). The three external

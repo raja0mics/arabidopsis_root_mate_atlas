@@ -34,4 +34,5 @@ dependencies:
   - pre-commit=4.7.0
   # utilities
   - pyyaml=6.0.3
+  - openpyxl=3.1.5
   - wget=1.25.0

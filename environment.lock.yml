@@ -60,6 +60,7 @@ dependencies:
   - donfig=0.8.1.post1
   - double-conversion=3.4.0
   - entrypoints=0.4.2
+  - et_xmlfile=2.0.0
   - executing=2.3.0
   - fast-array-utils=1.5.1
   - filelock=4.5.1
@@ -228,6 +229,7 @@ dependencies:
   - openjpeg=2.5.4
   - openldap=2.7.2
   - openmpi=4.1.6
+  - openpyxl=3.1.5
   - openssl=3.6.5
   - overrides=7.7.0
   - packaging=26.4

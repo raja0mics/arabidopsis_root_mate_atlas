@@ -17,9 +17,11 @@ associated with root specialized-metabolism pathways. The model's outputs are
   [E-GEOD-152766](https://www.ebi.ac.uk/gxa/sc/experiments/E-GEOD-152766): EBI's own
   re-processing of the reads (Alevin, Ensembl 51 / TAIR10): filtered count matrix, cell
   metadata with the authors' 12 cell-type labels.
-- Paper supplement, Data S3 (per-cell metadata of the wild-type atlas). PMC blocks scripted
-  downloads, so fetch `NIHMS1780093-supplement-2.xls` by hand from
-  [PMC9014886](https://pmc.ncbi.nlm.nih.gov/articles/PMC9014886/) into `data/raw/paper/`.
+- Paper supplement, Data S3: the authors' per-cell metadata for the 110,427 wild-type atlas
+  cells, including `celltype.anno`, `time.anno` (developmental zone) and `consensus.time`.
+  Publisher sites block scripted downloads, so download `1-s2.0-S1534580722000338-mmc3.zip`
+  by hand from the article's supplementary material into `data/raw/paper/`, unzip it to
+  `data/raw/paper/mmc3/`, then run `python scripts/01_convert_data_s3.py`.
 
 Note: EBI's `E-GEOD-152766.project.h5ad` is truncated on the server (its HDF5 header expects
 9.35 GB but the file is 1.09 GB; checked 2026-12-12). This project uses EBI's filtered
@@ -60,12 +62,14 @@ Versions used (solved 2026-12-12):
 | scipy | 1.18.1 | pyhmmer | 0.12.3 |
 | pandas | 3.1.2 | leidenalg | 0.12.0 |
 | h5py | 3.16.0 | umap-learn | 0.6.0 |
+| openpyxl | 3.1.5 | | |
 
 Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices stay sparse.
 
 ## Status
 
 - [x] Inspect the available downloads
+- [x] Convert the authors' per-cell atlas annotations (Data S3)
 - [ ] Reproduce the atlas cell types, FRD3 in vascular/pericycle cells and TT12 largely absent from the root
 - [ ] Identify MATE genes (HMMER, Pfam MatE) and reconcile the count with the published 56-58
 - [ ] MATE expression across cell types and developmental zones
