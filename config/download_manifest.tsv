@@ -34,3 +34,6 @@ geo	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE152nnn/GSE152766/soft/GSE152766_f
 # fetched by script. Download 1-s2.0-S1534580722000338-mmc3.zip (65 MB) by hand from the
 # article's supplementary material (doi:10.1016/j.devcel.2022.01.008) into data/raw/paper/
 # and unzip it to data/raw/paper/mmc3/ (contains SuppData3_complete.xltx).
+# Reference files for MATE identification (step 04)
+reference	https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-63/fasta/arabidopsis_thaliana/pep/Arabidopsis_thaliana.TAIR10.pep.all.fa.gz	reference/Arabidopsis_thaliana.TAIR10.pep.all.fa.gz
+reference	https://www.ebi.ac.uk/interpro/api/entry/pfam/PF01554/?annotation=hmm	reference/PF01554_MatE.hmm.gz

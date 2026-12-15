@@ -66,5 +66,5 @@ grep -v '^#' "${MANIFEST}" | while IFS=$'\t' read -r source url dest; do
 done
 
 echo "Computing md5 checksums..."
-(cd "${RAW_DIR}" && find ebi geo $(test -d paper && echo paper) -type f ! -name "*.part" -print0 | sort -z | xargs -0 md5sum > MD5SUMS.txt)
+(cd "${RAW_DIR}" && find ebi geo $(test -d paper && echo paper) $(test -d reference && echo reference) -type f ! -name "*.part" -print0 | sort -z | xargs -0 md5sum > MD5SUMS.txt)
 echo "Done. Checksums in ${RAW_DIR}/MD5SUMS.txt"

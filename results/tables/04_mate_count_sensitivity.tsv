@@ -1,0 +1,8 @@
+cutoff	n_genes
+E <= 1e-50	48
+E <= 1e-20	53
+E <= 1e-10	56
+E <= 1e-05	57
+E <= 0.001	57
+Pfam GA (primary)	57
+Pfam GA, full-length only	56

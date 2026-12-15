@@ -17,6 +17,7 @@ associated with root specialized-metabolism pathways. The model's outputs are
   [E-GEOD-152766](https://www.ebi.ac.uk/gxa/sc/experiments/E-GEOD-152766): EBI's own
   re-processing of the reads (Alevin, Ensembl 51 / TAIR10): filtered count matrix, cell
   metadata with the authors' 12 cell-type labels.
+- Ensembl Plants release 63 TAIR10 proteome and Pfam PF01554 (MatE) HMM from InterPro.
 - Paper supplement, Data S3: the authors' per-cell metadata for the 110,427 wild-type atlas
   cells, including `celltype.anno`, `time.anno` (developmental zone) and `consensus.time`.
   Publisher sites block scripted downloads, so download `1-s2.0-S1534580722000338-mmc3.zip`
@@ -73,6 +74,8 @@ Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices
 - [x] Rebuild the wild-type atlas (13 of 16 samples; 96,099 cells; UMI totals match Data S3 for every cell)
 - [x] Reproduce the atlas cell types, FRD3 in vascular/pericycle cells and TT12 largely absent from the root
   (step 03; see results/tables/03_* and results/figures/03_reproduce_atlas/)
-- [ ] Identify MATE genes (HMMER, Pfam MatE) and reconcile the count with the published 56-58
+- [x] Identify MATE genes (HMMER, Pfam MatE PF01554, gathering threshold): 57 genes, of which
+  56 are full-length and 1 (AT2G04066, 171 aa, next to DTX1) is a likely fragment; matches the
+  published 56 in number. All 9 functionally characterised MATEs checked are recovered (step 04).
 - [ ] MATE expression across cell types and developmental zones
 - [ ] ML ranking with held-out validation (ROC/PR curves, baselines, limitations)

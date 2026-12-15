@@ -18,6 +18,8 @@ inputs:
   geo_mtx_glob: data/raw/geo/GSM*_mtx.tar.gz
   # Data S3 from the publisher (Cell Press mmc3.zip), downloaded by hand and unzipped
   data_s3: data/raw/paper/mmc3/SuppData3_complete.xltx
+  proteome: data/raw/reference/Arabidopsis_thaliana.TAIR10.pep.all.fa.gz
+  mate_hmm: data/raw/reference/PF01554_MatE.hmm.gz
 
 interim:
   atlas_cell_metadata: data/interim/atlas_cell_metadata.tsv.gz
@@ -52,3 +54,19 @@ known_markers:
 reproduce_genes:
   - {symbol: FRD3, gene_id: AT3G08040}   # expected: pericycle / vascular cylinder
   - {symbol: TT12, gene_id: AT3G59030}   # expected: largely absent from root (seed coat)
+
+# MATE family identification (step 04)
+mate:
+  published_count: 56   # reference count used by the project owner (literature: 56-58)
+  min_full_length_aa: 300   # shorter GA hits are flagged as likely fragments
+  # MATE genes with published functions: all must be recovered by the HMM search.
+  known_mates:
+    - {symbol: FRD3, gene_id: AT3G08040}
+    - {symbol: TT12/DTX41, gene_id: AT3G59030}
+    - {symbol: DTX1, gene_id: AT2G04070}
+    - {symbol: EDS5, gene_id: AT4G39030}
+    - {symbol: ALF5, gene_id: AT3G23560}
+    - {symbol: DTX18, gene_id: AT3G23550}
+    - {symbol: FFT/DTX35, gene_id: AT4G25640}
+    - {symbol: DTX50, gene_id: AT5G52050}
+    - {symbol: ZRZ/BCD1, gene_id: AT1G58340}
