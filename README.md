@@ -77,5 +77,9 @@ Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices
 - [x] Identify MATE genes (HMMER, Pfam MatE PF01554, gathering threshold): 57 genes, of which
   56 are full-length and 1 (AT2G04066, 171 aa, next to DTX1) is a likely fragment; matches the
   owner's 56-gene reference list exactly by gene ID. All 9 functionally characterised MATEs checked are recovered (step 04).
-- [ ] MATE expression across cell types and developmental zones
+- [x] MATE expression across cell types and developmental zones (step 05): 43 of 56 detected
+  (>= 1% of cells in some cell type); specificity (tau) and per-sample consistency in
+  results/tables/05_mate_specificity.tsv. Limits: 10x data miss lowly expressed genes, so
+  "not detected" is not "not expressed"; Quiescent Center (109 cells) never reaches 30 cells
+  per sample, so genes whose top cell type is QC have no per-sample support.
 - [ ] ML ranking with held-out validation (ROC/PR curves, baselines, limitations)

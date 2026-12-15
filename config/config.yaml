@@ -64,10 +64,15 @@ mate:
   known_mates:
     - {symbol: FRD3, gene_id: AT3G08040}
     - {symbol: TT12/DTX41, gene_id: AT3G59030}
-    - {symbol: DTX1, gene_id: AT2G04070}
+    - {symbol: DTX1, gene_id: AT2G04040}   # Li et al. 2002; Ensembl symbol DTX1
     - {symbol: EDS5, gene_id: AT4G39030}
     - {symbol: ALF5, gene_id: AT3G23560}
     - {symbol: DTX18, gene_id: AT3G23550}
     - {symbol: FFT/DTX35, gene_id: AT4G25640}
     - {symbol: DTX50, gene_id: AT5G52050}
     - {symbol: ZRZ/BCD1, gene_id: AT1G58340}
+
+# MATE expression summaries (step 05)
+expression:
+  min_pct: 1.0     # "detected": >= this % of cells express it in at least one cell type
+  min_cells: 30    # smallest group (cell type x zone, or sample x cell type) summarised
