@@ -59,6 +59,7 @@ reproduce_genes:
 mate:
   published_count: 56   # reference count used by the project owner (literature: 56-58)
   min_full_length_aa: 300   # shorter GA hits are flagged as likely fragments
+  reference_ids: config/reference_mate_ids_56.txt   # owner's 56-gene list, compared by ID
   # MATE genes with published functions: all must be recovered by the HMM search.
   known_mates:
     - {symbol: FRD3, gene_id: AT3G08040}

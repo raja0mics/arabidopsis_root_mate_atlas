@@ -76,6 +76,6 @@ Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices
   (step 03; see results/tables/03_* and results/figures/03_reproduce_atlas/)
 - [x] Identify MATE genes (HMMER, Pfam MatE PF01554, gathering threshold): 57 genes, of which
   56 are full-length and 1 (AT2G04066, 171 aa, next to DTX1) is a likely fragment; matches the
-  published 56 in number. All 9 functionally characterised MATEs checked are recovered (step 04).
+  owner's 56-gene reference list exactly by gene ID. All 9 functionally characterised MATEs checked are recovered (step 04).
 - [ ] MATE expression across cell types and developmental zones
 - [ ] ML ranking with held-out validation (ROC/PR curves, baselines, limitations)

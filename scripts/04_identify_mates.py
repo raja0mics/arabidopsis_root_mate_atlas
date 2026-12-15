@@ -59,6 +59,16 @@ def main() -> None:
     )  # fmt: skip
     print(sens.to_string(index=False))
 
+    # Gene-by-gene comparison with the owner's reference list of 56 MATEs.
+    ref_path = repo_path(mcfg["reference_ids"])
+    ref = {ln.strip() for ln in ref_path.read_text().splitlines() if ln.strip()[:2] == "AT"}
+    ours = set(mates["gene_id"])
+    mates["in_reference_56"] = mates["gene_id"].isin(ref)
+    print(
+        f"\nReference list: {len(ref)} genes; shared {len(ours & ref)}; "
+        f"only in HMMER: {sorted(ours - ref)}; only in reference: {sorted(ref - ours)}"
+    )
+
     # Sanity: genes with published MATE functions must be in the set.
     known = pd.DataFrame(mcfg["known_mates"])
     known["found"] = known["gene_id"].isin(mates["gene_id"])
@@ -83,6 +93,7 @@ def main() -> None:
         cols
         + [
             "likely_fragment",
+            "in_reference_56",
             "in_atlas_matrix",
             "atlas_cells_detected",
             "atlas_pct_cells_detected",
