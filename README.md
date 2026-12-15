@@ -82,4 +82,36 @@ Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices
   results/tables/05_mate_specificity.tsv. Limits: 10x data miss lowly expressed genes, so
   "not detected" is not "not expressed"; Quiescent Center (109 cells) never reaches 30 cells
   per sample, so genes whose top cell type is QC have no per-sample support.
-- [ ] ML ranking with held-out validation (ROC/PR curves, baselines, limitations)
+- [x] ML ranking with held-out validation (steps 06-07; see below)
+
+## ML ranking of MATEs (steps 06-07): results and limits
+
+Question: which MATEs are expressed in the same root cell types and zones as known coumarin
+and glucosinolate pathway genes? Each gene's features are its z-scored mean expression across
+37 cell type x zone groups. 25 detected pathway genes are positives (4 coumarin,
+21 glucosinolate); 20,572 other detected genes are negatives. MATEs and three known pathway
+transporters are never trained on. Validation is 20 x repeated stratified 5-fold CV.
+
+| method | ROC-AUC | average precision (random = 0.0012) |
+|---|---|---|
+| random forest | 0.81 +/- 0.10 | 0.155 +/- 0.135 |
+| centroid similarity (no ML) | 0.75 +/- 0.11 | 0.112 +/- 0.122 |
+| logistic regression | 0.76 +/- 0.11 | 0.044 +/- 0.045 |
+| random | 0.48 | 0.0025 |
+
+- The random forest beats the no-ML baseline in 73% of the paired folds. That is a modest
+  gain, not a decisive one.
+- The signal comes from glucosinolate genes (out-of-fold AUC 0.85). For coumarin, with only
+  4 detected genes, AUC is 0.60, which is close to chance. The coumarin part is **not
+  validated**.
+- Held-out transporters: GTR1 and GTR2 rank at about the 94th percentile. The coumarin
+  exporter ABCG37/PDR9 ranks at about the 32nd, which is consistent with the point above.
+- MATE candidates (results/tables/07_mate_candidate_ranking.tsv): only FRD3, DTX18,
+  AT4G22790 and AT1G33110 stay above the 65th percentile in 90% of CV models. FRD3 ranks
+  first, but it is a known citrate/iron-mobilisation transporter. That shows what the model
+  really learns: shared *location* (here, pericycle and vasculature, where many indole
+  glucosinolate genes are expressed), not pathway function. All rankings are **candidates**.
+- Limitations: the negatives include unknown pathway genes (positive-unlabelled data), so
+  precision is a lower bound. Patterns of genes detected in few cells are noisy (for example,
+  TT12 is detected in at most 1.8% of cells). The seedlings were grown on standard media, so
+  Fe-deficiency-induced coumarin genes are silent.

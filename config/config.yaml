@@ -76,3 +76,55 @@ mate:
 expression:
   min_pct: 1.0     # "detected": >= this % of cells express it in at least one cell type
   min_cells: 30    # smallest group (cell type x zone, or sample x cell type) summarised
+
+# ML ranking of MATEs by association with root specialized metabolism (steps 06-07).
+# Gene IDs checked against Ensembl Plants r63 symbols/descriptions (2026-12-15).
+# Genes detected in < expression.min_pct % of cells in every cell type are dropped
+# automatically (e.g. S8H, CYP82C4, MYB72: Fe-deficiency induced; MYB29/76, BCAT4,
+# CYP83A1: aliphatic glucosinolate genes, mainly shoot). AOP2 is not functional in Col-0.
+ml:
+  min_group_cells: 30
+  cv_folds: 5
+  cv_repeats: 20
+  positives:
+    coumarin:
+      - {symbol: F6'H1, gene_id: AT3G13610}
+      - {symbol: F6'H2, gene_id: AT1G55290}
+      - {symbol: COSY, gene_id: AT1G28680}
+      - {symbol: S8H, gene_id: AT3G12900}
+      - {symbol: CYP82C4, gene_id: AT4G31940}
+      - {symbol: MYB72, gene_id: AT1G56160}
+      - {symbol: BGLU42, gene_id: AT5G36890}
+    glucosinolate:
+      - {symbol: MYB28, gene_id: AT5G61420}
+      - {symbol: MYB29, gene_id: AT5G07690}
+      - {symbol: MYB76, gene_id: AT5G07700}
+      - {symbol: MYB34, gene_id: AT5G60890}
+      - {symbol: MYB51, gene_id: AT1G18570}
+      - {symbol: MYB122, gene_id: AT1G74080}
+      - {symbol: MAM1, gene_id: AT5G23010}
+      - {symbol: IMS2/MAM3, gene_id: AT5G23020}
+      - {symbol: BCAT4, gene_id: AT3G19710}
+      - {symbol: CYP79F1, gene_id: AT1G16410}
+      - {symbol: CYP79F2, gene_id: AT1G16400}
+      - {symbol: CYP83A1, gene_id: AT4G13770}
+      - {symbol: CYP79B2, gene_id: AT4G39950}
+      - {symbol: CYP79B3, gene_id: AT2G22330}
+      - {symbol: CYP83B1, gene_id: AT4G31500}
+      - {symbol: SUR1, gene_id: AT2G20610}
+      - {symbol: UGT74B1, gene_id: AT1G24100}
+      - {symbol: UGT74C1, gene_id: AT2G31790}
+      - {symbol: SOT16, gene_id: AT1G74100}
+      - {symbol: SOT17, gene_id: AT1G18590}
+      - {symbol: SOT18, gene_id: AT1G74090}
+      - {symbol: FMO-GSOX1, gene_id: AT1G65860}
+      - {symbol: GSL-OH, gene_id: AT2G25450}
+      - {symbol: CYP81F2, gene_id: AT5G57220}
+      - {symbol: IGMT1, gene_id: AT1G21100}
+      - {symbol: GGP1, gene_id: AT4G30530}
+  # Known pathway transporters: never used in training; the held-out test of whether the
+  # model ranks transporters of these pathways highly.
+  heldout_transporters:
+    - {symbol: ABCG37/PDR9, gene_id: AT3G53480, pathway: coumarin}
+    - {symbol: GTR1, gene_id: AT3G47960, pathway: glucosinolate}
+    - {symbol: GTR2, gene_id: AT5G62680, pathway: glucosinolate}
