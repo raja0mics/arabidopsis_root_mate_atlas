@@ -83,6 +83,7 @@ Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices
   "not detected" is not "not expressed"; Quiescent Center (109 cells) never reaches 30 cells
   per sample, so genes whose top cell type is QC have no per-sample support.
 - [x] ML ranking with held-out validation (steps 06-07; see below)
+- [x] One-page summary figure (step 08): results/figures/08_summary/summary_one_page.pdf
 
 ## ML ranking of MATEs (steps 06-07): results and limits
 
