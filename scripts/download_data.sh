@@ -1,17 +1,9 @@
 #!/usr/bin/env bash
-# Fetch every input file listed in config/download_manifest.tsv into data/raw/.
+# Download everything listed in config/download_manifest.tsv into data/raw/.
+# Partial files are resumed, complete ones are skipped, and sizes are checked against
+# the server before md5 checksums are written.
 #
-# Sources (cite in README and figure captions):
-#   Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008
-#   NCBI GEO GSE152766 (per-sample filtered count matrices, series SOFT file)
-#   EBI Single Cell Expression Atlas E-GEOD-152766 (re-processed AnnData + metadata)
-#
-# Behaviour:
-#   - resumes partial downloads (wget -c) and skips files that are already complete
-#   - checks the downloaded size against the server's Content-Length
-#   - writes md5 checksums to data/raw/MD5SUMS.txt
-#
-# Usage: bash scripts/download_data.sh [manifest]   (run from the repository root)
+# Usage: bash scripts/download_data.sh [manifest]   (from the repository root)
 set -euo pipefail
 
 MANIFEST="${1:-config/download_manifest.tsv}"
@@ -21,8 +13,8 @@ mkdir -p "${RAW_DIR}"
 [[ -f "${LOG}" ]] || printf "date\tdest\tbytes\turl\n" > "${LOG}"
 
 remote_size() {
-    # Content-Length after following redirects; empty if the server does not report it.
-    # Retries because the EBI server sometimes refuses a connection (curl exit 7).
+    # Content-Length of a URL, or empty if the server doesn't send one.
+    # The EBI server sometimes refuses connections, hence the retries.
     local headers=""
     for _ in 1 2 3 4 5; do
         if headers="$(curl -sIL --max-time 60 "$1")"; then break; fi
@@ -42,13 +34,13 @@ grep -v '^#' "${MANIFEST}" | while IFS=$'\t' read -r source url dest; do
         continue
     fi
     if [[ -z "${expected}" && -s "${out}" ]]; then
-        # Server gives no size (e.g. generated zip): keep the existing copy; delete it to refetch.
+        # no size to compare against, so keep the existing file
         echo "[skip] ${dest} (exists; server reports no size)"
         continue
     fi
 
     echo "[get ] ${dest} (${expected:-unknown} bytes) from ${source}"
-    # The EBI server sometimes drops long connections; retry and resume where it stopped.
+    # EBI drops long downloads now and then; wget -c picks up where it stopped
     for attempt in $(seq 1 10); do
         if wget -q -c --tries=3 --waitretry=10 --read-timeout=120 -O "${out}" "${url}"; then
             break

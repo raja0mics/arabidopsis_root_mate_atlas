@@ -1,4 +1,4 @@
-"""Summaries of gene expression across groups of cells (cell types, zones, samples)."""
+"""Expression summaries over groups of cells."""
 
 import anndata as ad
 import numpy as np
@@ -10,14 +10,10 @@ def _dense(x) -> np.ndarray:
 
 
 def group_summary(adata: ad.AnnData, genes: list[str], groupby: list[str]) -> pd.DataFrame:
-    """Per group and gene: number of cells, % of cells with expression > 0, and mean expression.
+    """Cells, percent expressing and mean expression for each gene in each group.
 
-    ``adata.X`` must hold log1p(counts per 10k). ``mean_cp10k`` is the mean on the linear
-    scale (expm1), which is what the specificity index needs; ``mean_log`` is what dot
-    plots show.
-
-    Returns a long table with columns ``groupby + [gene_id, n_cells, pct_expressing,
-    mean_log, mean_cp10k]``.
+    adata.X should be log1p of counts per 10k. mean_log is the mean on that scale and
+    mean_cp10k is the mean after expm1, which is what tau needs.
     """
     x = _dense(adata[:, genes].X)
     obs = adata.obs[groupby].reset_index(drop=True)
@@ -26,19 +22,19 @@ def group_summary(adata: ad.AnnData, genes: list[str], groupby: list[str]) -> pd
         sub = x[idx]
         key = key if isinstance(key, tuple) else (key,)
         for j, g in enumerate(genes):
+            col = sub[:, j]
             rows.append(
-                (*key, g, len(idx), 100 * (sub[:, j] > 0).mean(), sub[:, j].mean(),
-                 np.expm1(sub[:, j]).mean())
-            )  # fmt: skip
+                (*key, g, len(idx), 100 * (col > 0).mean(), col.mean(), np.expm1(col).mean())
+            )
     cols = [*groupby, "gene_id", "n_cells", "pct_expressing", "mean_log", "mean_cp10k"]
     return pd.DataFrame(rows, columns=cols)
 
 
 def tau_specificity(means: pd.DataFrame) -> pd.Series:
-    """Tau tissue-specificity index (Yanai et al. 2005) for each row of a gene x group table.
+    """Tau index of Yanai et al. (2005) for each row of a gene x group table.
 
-    tau = sum(1 - x_i / max(x)) / (n - 1), on non-negative linear-scale means.
-    0 = equal in all groups, 1 = expressed in exactly one group. Rows with max 0 give NaN.
+    0 means the same level everywhere, 1 means expressed in a single group.
+    Rows that are zero everywhere get NaN.
     """
     x = means.to_numpy(dtype=float)
     mx = x.max(axis=1, keepdims=True)

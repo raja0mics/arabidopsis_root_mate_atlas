@@ -1,24 +1,17 @@
-"""Step 07: rank MATE transporters by how much their root expression pattern resembles
-known coumarin / glucosinolate pathway genes, and validate the ranking honestly.
+"""Rank MATEs by how closely their root expression pattern matches known coumarin and
+glucosinolate pathway genes, and check how far that ranking can be trusted.
 
-Design
-  - Samples are genes; features are expression patterns across cell type x zone
-    (step 06). Positives: detected coumarin + glucosinolate pathway genes (config).
-    Negatives: every other detected gene (positive-unlabelled; see src/mate_atlas/ml.py).
-  - Never trained on: the 57 MATE hits (the genes we want to rank) and three known
-    pathway transporters (ABCG37/PDR9, GTR1, GTR2), kept aside as an external test.
-  - Validation: repeated stratified 5-fold CV; ROC-AUC and average precision (AP) for
-    logistic regression, random forest, a no-ML centroid baseline and random scores.
-    AP must be read against the positive rate (random AP).
-  - Ranking: every CV fold's model scores the never-trained genes; each score becomes a
-    percentile among that fold's held-out negatives. The median and 10th-90th percentile
-    range over folds give a rank with uncertainty.
+Genes are the samples and their cell type x zone patterns (step 06) are the features.
+The detected pathway genes from the config are the positives and all other detected
+genes are negatives. The MATEs and three known pathway transporters (ABCG37, GTR1,
+GTR2) are never used for training; the transporters act as an outside test.
 
-What a high score means: the gene is expressed in the same root cell types and zones
-as these pathway genes. It is a *candidate* for a role in these pathways, not evidence
-of transport activity.
+Logistic regression and a random forest are compared with a no-ML baseline and with
+random scores in repeated 5-fold CV. Each CV model also scores the MATEs, so every MATE
+gets a spread of percentiles rather than a single rank.
 
-Usage: python scripts/07_rank_mates.py   (from the repository root)
+A high score only means a gene is expressed where these pathway genes are. It makes
+the gene a candidate, not a known transporter of these compounds.
 """
 
 import matplotlib.pyplot as plt
@@ -50,7 +43,6 @@ def main() -> None:
     feats = pd.read_csv(proc / "gene_features.tsv.gz", sep="\t", index_col=0)
     detection = pd.read_csv(proc / "gene_detection.tsv.gz", sep="\t", index_col=0)
 
-    # --- labels ------------------------------------------------------------------------
     pos = pd.DataFrame(
         [dict(**g, pathway=pw) for pw, genes in mcfg["positives"].items() for g in genes]
     )
@@ -68,10 +60,11 @@ def main() -> None:
 
     train = feats.drop(index=[g for g in never_train if g in feats.index])
     y = pd.Series(train.index.isin(pos.gene_id).astype(int), index=train.index)
-    print(f"Training genes: {len(y):,} ({y.sum()} positives, rate {y.mean():.4f}); "
-          f"never-trained genes scored: {len(extra_ids)}")  # fmt: skip
+    print(
+        f"Training genes: {len(y):,} ({y.sum()} positives, rate {y.mean():.4f}); "
+        f"never-trained genes scored: {len(extra_ids)}"
+    )
 
-    # --- cross-validation --------------------------------------------------------------
     metrics, oof, extra_pct = cross_validate(
         train, y, mcfg["cv_folds"], mcfg["cv_repeats"], seed, extra=feats.loc[extra_ids]
     )
@@ -82,24 +75,33 @@ def main() -> None:
     summary.to_csv(tables / "07_cv_metrics_summary.tsv", sep="\t")
     metrics.to_csv(tables / "07_cv_metrics_per_fold.tsv", sep="\t", index=False)
 
-    # Paired comparison: same folds, so count how often each method beats the baseline.
-    ap = metrics.pivot_table(index=["repeat", "fold"], columns="method",
-                             values="average_precision")  # fmt: skip
+    # Every method sees the same folds, so they can be compared fold by fold.
+    ap = metrics.pivot_table(
+        index=["repeat", "fold"], columns="method", values="average_precision"
+    )
     paired = pd.Series(
-        {m: (ap[m] > ap["centroid_baseline"]).mean() for m in ["logistic_regression",
-                                                             "random_forest"]},
+        {
+            m: (ap[m] > ap["centroid_baseline"]).mean()
+            for m in ["logistic_regression", "random_forest"]
+        },
         name="fraction_of_folds_AP_above_centroid_baseline",
-    )  # fmt: skip
+    )
     print("\n" + paired.round(3).to_string())
     paired.to_csv(tables / "07_cv_paired_vs_baseline.tsv", sep="\t")
 
-    # Per-pathway ROC-AUC from out-of-fold scores: each pathway's positives vs all negatives.
     rows = []
     for pw, ids in pos.groupby("pathway")["gene_id"]:
         for (method, rep), d in oof.groupby(["method", "repeat"]):
             d = d[(d.y == 0) | d.gene_id.isin(ids)]
-            rows.append(dict(pathway=pw, method=method, repeat=rep, n_pos=int(d.y.sum()),
-                             roc_auc=roc_auc_score(d.y, d.score)))  # fmt: skip
+            rows.append(
+                dict(
+                    pathway=pw,
+                    method=method,
+                    repeat=rep,
+                    n_pos=int(d.y.sum()),
+                    roc_auc=roc_auc_score(d.y, d.score),
+                )
+            )
     per_pw = (
         pd.DataFrame(rows)
         .groupby(["pathway", "method"])
@@ -112,7 +114,6 @@ def main() -> None:
     print("\nPer-pathway ROC-AUC (out-of-fold):\n" + per_pw.round(3).to_string())
     per_pw.to_csv(tables / "07_cv_per_pathway_auc.tsv", sep="\t")
 
-    # --- ROC and PR curves (repeat 0, out-of-fold scores pooled over folds) --------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.3))
     for color, (method, lab) in zip(CATEGORICAL, METHOD_LABELS.items(), strict=False):
         d = oof[(oof.method == method) & (oof.repeat == 0)]
@@ -131,31 +132,34 @@ def main() -> None:
     ax2.set_title("Precision-recall")
     ax2.set_yscale("log")
     ax2.legend(fontsize=7)
-    fig.text(0, -0.04, f"Positives: {y.sum()} detected coumarin + glucosinolate genes; "
-             f"negatives: {len(y) - y.sum():,} other detected genes. {CITATION}",
-             fontsize=7)  # fmt: skip
+    fig.text(
+        0,
+        -0.04,
+        f"Positives: {y.sum()} detected coumarin + glucosinolate genes; "
+        f"negatives: {len(y) - y.sum():,} other detected genes. {CITATION}",
+        fontsize=7,
+    )
     save_figure(fig, figs, "roc_pr_curves")
 
-    # --- rankings of never-trained genes ----------------------------------------------------
     rank = (
         extra_pct.groupby(["gene_id", "method"])["percentile"]
         .describe(percentiles=[0.1, 0.5, 0.9])[["10%", "50%", "90%"]]
         .rename(columns={"10%": "pct_p10", "50%": "pct_median", "90%": "pct_p90"})
         .reset_index()
     )
-    rank["group"] = rank.gene_id.map(lambda g: "held-out transporter" if g in
-                                     set(transporters.gene_id) else "MATE")  # fmt: skip
+    is_transporter = rank.gene_id.isin(transporters.gene_id)
+    rank["group"] = is_transporter.map({True: "held-out transporter", False: "MATE"})
     lab = {**names, **dict(zip(transporters.gene_id, transporters.symbol, strict=True))}
     rank["label"] = rank.gene_id.map(lambda g: lab.get(g, g))
     rank = rank.join(detection, on="gene_id")
     rank.to_csv(tables / "07_never_trained_gene_percentiles.tsv", sep="\t", index=False)
 
     tr_rank = rank[rank.group == "held-out transporter"].sort_values(["method", "label"])
-    print("\nHeld-out transporters: percentile among held-out negatives "
-          "(median [p10-p90]):\n" + tr_rank.round(1).to_string(index=False))  # fmt: skip
+    print("\nHeld-out transporters, percentile among held-out negatives:")
+    print(tr_rank.round(1).to_string(index=False))
 
-    # Primary ranking table: the method with the best mean AP in CV (chosen by the rule,
-    # not by how the MATE list looks).
+    # The ranking uses whichever model had the best mean AP in CV, decided before
+    # looking at the MATE list.
     primary = summary[("average_precision", "mean")].drop("random").idxmax()
     print(f"\nPrimary method (best mean AP in CV): {primary}")
     mate_rank = (
@@ -167,7 +171,6 @@ def main() -> None:
     mate_rank.to_csv(tables / "07_mate_candidate_ranking.tsv", sep="\t", index_label="rank")
     print(mate_rank.head(15).round(1).to_string())
 
-    # Figure: MATE ranking with uncertainty, held-out transporters for reference.
     show = pd.concat([mate_rank, tr_rank[tr_rank.method == primary]])
     show = show[show.max_pct >= cfg["expression"]["min_pct"]].sort_values("pct_median")
     fig, ax = plt.subplots(figsize=(6, 0.18 * len(show) + 1.5))
@@ -180,8 +183,11 @@ def main() -> None:
     ax.set_xlabel(
         "Percentile among held-out non-pathway genes\n(median and 10-90% over CV models)"
     )
-    ax.set_title(f"MATE candidates ({METHOD_LABELS[primary]});\norange = known pathway "
-                 "transporters never seen in training", fontsize=8)  # fmt: skip
+    ax.set_title(
+        f"MATE candidates ({METHOD_LABELS[primary]});\n"
+        "orange = known pathway transporters never seen in training",
+        fontsize=8,
+    )
     fig.text(0, -0.03, CITATION, fontsize=7)
     save_figure(fig, figs, "mate_candidate_ranking")
 

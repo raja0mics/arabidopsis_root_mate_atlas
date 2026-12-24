@@ -1,18 +1,9 @@
-"""Step 04: identify the Arabidopsis MATE family with HMMER and reconcile the count.
+"""Identify the MATE family with HMMER and compare the count with the published 56.
 
-Method
-  - Proteome: Ensembl Plants release 63, Arabidopsis thaliana TAIR10, all isoforms.
-  - Profile: Pfam PF01554 (MatE), from InterPro.
-  - hmmsearch (pyhmmer) of every isoform; each gene is represented by its best isoform.
-  - Primary call: the Pfam gathering threshold (GA), the curated cutoff Pfam uses for
-    family membership. Genes just below GA are listed, not silently dropped.
-  - Sensitivity check: how the count changes with a plain E-value cutoff.
-  - Sanity check: MATE genes with published functions must all be recovered.
-
-The count is compared with the published family size of 56 (the reference count the
-project owner used earlier; the literature reports 56-58 depending on annotation).
-
-Usage: python scripts/04_identify_mates.py   (from the repository root)
+Every isoform in the Ensembl Plants r63 TAIR10 proteome is searched with the Pfam
+MatE profile (PF01554) and each gene keeps its best isoform. Pfam's gathering threshold
+is the main cutoff; a few plain E-value cutoffs are shown alongside to see how much the
+count depends on that choice. All MATEs with a known function should be recovered.
 """
 
 import anndata as ad
@@ -35,31 +26,29 @@ def main() -> None:
     print(f"Pfam gathering thresholds: sequence {genes.ga_seq[0]}, domain {genes.ga_dom[0]}")
 
     mates = genes[genes["passes_ga"]].copy()
-    # MATE transporters are ~12-TM proteins of ~450-600 aa with two MatE domains. A hit far
-    # shorter than that is flagged as a likely fragment. NOTE: this length rule was added
-    # after seeing the hits (one 171-aa hit next to DTX1), so it is a reconciliation aid,
-    # not an independent test.
+    # Real MATEs are ~450-600 aa. I added this length filter after seeing a 171 aa hit
+    # next to DTX1, so it is a way to reconcile the count, not an independent test.
     mates["likely_fragment"] = mates["protein_length"] < mcfg["min_full_length_aa"]
     near = genes[~genes["passes_ga"]].head(10)
     n = len(mates)
-    print(f"\nMATE genes at the Pfam gathering threshold: {n} (published reference: "
-          f"{mcfg['published_count']})")  # fmt: skip
     frag = mates[mates["likely_fragment"]]
+    print(f"\nMATE genes at the gathering threshold: {n} (published: {mcfg['published_count']})")
     print(
         f"Full-length (>= {mcfg['min_full_length_aa']} aa): {n - len(frag)}; likely "
         f"fragments: {len(frag)} {frag[['gene_id', 'protein_length']].values.tolist()}"
     )
 
-    # Sensitivity: count under plain E-value cutoffs.
-    sens = pd.DataFrame(
-        [dict(cutoff=f"E <= {e:g}", n_genes=int((genes["seq_evalue"] <= e).sum()))
-         for e in [1e-50, 1e-20, 1e-10, 1e-5, 1e-3]]
-        + [dict(cutoff="Pfam GA (primary)", n_genes=n),
-           dict(cutoff="Pfam GA, full-length only", n_genes=n - len(frag))]
-    )  # fmt: skip
+    sens = [
+        dict(cutoff=f"E <= {e:g}", n_genes=int((genes["seq_evalue"] <= e).sum()))
+        for e in [1e-50, 1e-20, 1e-10, 1e-5, 1e-3]
+    ]
+    sens += [
+        dict(cutoff="Pfam GA (primary)", n_genes=n),
+        dict(cutoff="Pfam GA, full-length only", n_genes=n - len(frag)),
+    ]
+    sens = pd.DataFrame(sens)
     print(sens.to_string(index=False))
 
-    # Gene-by-gene comparison with the owner's reference list of 56 MATEs.
     ref_path = repo_path(mcfg["reference_ids"])
     ref = {ln.strip() for ln in ref_path.read_text().splitlines() if ln.strip()[:2] == "AT"}
     ours = set(mates["gene_id"])
@@ -69,12 +58,10 @@ def main() -> None:
         f"only in HMMER: {sorted(ours - ref)}; only in reference: {sorted(ref - ours)}"
     )
 
-    # Sanity: genes with published MATE functions must be in the set.
     known = pd.DataFrame(mcfg["known_mates"])
     known["found"] = known["gene_id"].isin(mates["gene_id"])
     print("\nKnown MATEs recovered:\n" + known.to_string(index=False))
 
-    # Are the MATE genes present in the atlas count matrix, and detected at all?
     atlas = ad.read_h5ad(repo_path(cfg["processed"]["wt_atlas_counts"]), backed="r")
     in_atlas = mates["gene_id"].isin(atlas.var_names)
     detected = pd.Series(0, index=mates["gene_id"])
@@ -84,21 +71,29 @@ def main() -> None:
     mates["in_atlas_matrix"] = in_atlas.to_numpy()
     mates["atlas_cells_detected"] = detected.loc[mates["gene_id"]].to_numpy()
     mates["atlas_pct_cells_detected"] = 100 * mates["atlas_cells_detected"] / atlas.n_obs
-    print(f"\nIn atlas matrix: {int(in_atlas.sum())}/{n}; "
-          f"detected in >=1% of cells: {(mates.atlas_pct_cells_detected >= 1).sum()}")  # fmt: skip
+    n_common = (mates.atlas_pct_cells_detected >= 1).sum()
+    print(f"\nIn atlas matrix: {int(in_atlas.sum())}/{n}; detected in >=1% of cells: {n_common}")
 
-    cols = ["gene_id", "symbol", "protein_id", "protein_length", "seq_score", "seq_evalue",
-            "n_domains_ga", "best_domain_score"]  # fmt: skip
-    mates.sort_values("gene_id")[
-        cols
-        + [
-            "likely_fragment",
-            "in_reference_56",
-            "in_atlas_matrix",
-            "atlas_cells_detected",
-            "atlas_pct_cells_detected",
-        ]
-    ].to_csv(tables / "04_mate_genes.tsv", sep="\t", index=False)
+    cols = [
+        "gene_id",
+        "symbol",
+        "protein_id",
+        "protein_length",
+        "seq_score",
+        "seq_evalue",
+        "n_domains_ga",
+        "best_domain_score",
+    ]
+    extra_cols = [
+        "likely_fragment",
+        "in_reference_56",
+        "in_atlas_matrix",
+        "atlas_cells_detected",
+        "atlas_pct_cells_detected",
+    ]
+    mates.sort_values("gene_id")[cols + extra_cols].to_csv(
+        tables / "04_mate_genes.tsv", sep="\t", index=False
+    )
     near[cols].to_csv(tables / "04_mate_near_threshold.tsv", sep="\t", index=False)
     sens.to_csv(tables / "04_mate_count_sensitivity.tsv", sep="\t", index=False)
     known.to_csv(tables / "04_known_mates_recovered.tsv", sep="\t", index=False)

@@ -1,23 +1,14 @@
-"""Step 06: build per-gene expression-pattern features for the ML step.
+"""Build the expression-pattern features used by the ML step.
 
-For every gene, the feature vector is its mean log-normalised expression in each
-cell type x developmental zone group (groups with >= min_cells cells), z-scored across
-groups. z-scoring keeps the *pattern* (where a gene is on) and removes overall level,
-so a lowly expressed pathway gene can still resemble a highly expressed one.
+Each gene gets its mean log expression in every cell type x zone group with at least
+min_group_cells cells, z-scored across groups. Z-scoring keeps where a gene is on and
+drops how high it is, so a weak pathway gene can still look like a strong one.
+Genes not detected in any cell type are left out.
 
-Only genes detected (>= min_pct % of cells) in at least one cell type are kept; genes
-that are never seen carry no pattern to learn from.
+The group means come from a sparse indicator matrix times X, so the full matrix is
+never made dense.
 
-Pseudobulk means are computed with a sparse group-indicator matrix (groups x cells)
-times X, so the full matrix is never densified.
-
-Outputs (data/processed/): gene_features.tsv.gz (genes x groups, z-scored),
-gene_detection.tsv.gz (max % expressing, top cell type).
-
-Source: Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008;
-GEO GSE152766.
-
-Usage: python scripts/06_pseudobulk_features.py   (from the repository root)
+Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008; GEO GSE152766
 """
 
 import anndata as ad
@@ -29,7 +20,7 @@ from mate_atlas.config import load_config, repo_path
 
 
 def group_means(x: sp.csr_matrix, labels: pd.Series) -> tuple[pd.DataFrame, pd.Series]:
-    """Mean of each column of ``x`` within each label; returns (groups x genes, group sizes)."""
+    """Column means of x within each label, plus the size of each group."""
     codes, uniques = pd.factorize(labels)
     ind = sp.csr_matrix(
         (np.ones(len(codes)), (codes, np.arange(len(codes)))), shape=(len(uniques), len(codes))
@@ -46,7 +37,6 @@ def main() -> None:
     x = adata.X.tocsr()
     genes = adata.var_names
 
-    # Detection: % of cells with >0 expression per cell type.
     ct = adata.obs["celltype.anno"].astype(str)
     pct, _ = group_means((x > 0).astype(np.float32), ct)
     pct.columns = genes
@@ -54,16 +44,13 @@ def main() -> None:
         {"max_pct": 100 * pct.max(axis=0), "top_celltype": pct.idxmax(axis=0)}
     )
     keep = detection.index[detection["max_pct"] >= ecfg["min_pct"]]
-    print(f"Genes detected in >= {ecfg['min_pct']}% of cells of some cell type: "
-          f"{len(keep):,} / {len(genes):,}")  # fmt: skip
+    print(f"Genes detected in >= {ecfg['min_pct']}% of cells of some cell type: {len(keep):,}")
 
-    # Pattern features: mean log expression per cell type x zone, z-scored per gene.
     group = ct + " | " + adata.obs["time.anno"].astype(str)
     means, sizes = group_means(x, group)
     means.columns = genes
     means = means.loc[sizes[sizes >= mcfg["min_group_cells"]].index, keep].sort_index()
-    print(f"Feature groups (cell type | zone with >= {mcfg['min_group_cells']} cells): "
-          f"{means.shape[0]}")  # fmt: skip
+    print(f"Cell type | zone groups with >= {mcfg['min_group_cells']} cells: {means.shape[0]}")
     feats = means.T
     feats = feats.sub(feats.mean(axis=1), axis=0).div(feats.std(axis=1), axis=0)
 

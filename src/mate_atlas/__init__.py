@@ -1,1 +1,1 @@
-"""Reusable functions for the Arabidopsis root MATE transporter atlas."""
+"""Helper functions for the Arabidopsis root MATE atlas."""

@@ -1,4 +1,4 @@
-# 56 Arabidopsis MATE gene IDs used in the project owner's earlier work (from MATE_arab.fasta)
+# 56 Arabidopsis MATE gene IDs from my earlier work (MATE_arab.fasta)
 AT1G11670
 AT1G12950
 AT1G15150

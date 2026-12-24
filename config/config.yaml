@@ -1,4 +1,4 @@
-# All paths and parameters live here. Paths are relative to the repository root.
+# Paths are relative to the repository root.
 paths:
   raw: data/raw
   interim: data/interim
@@ -16,7 +16,7 @@ inputs:
   ebi_sdrf: data/raw/ebi/E-GEOD-152766.sdrf.txt
   geo_soft: data/raw/geo/GSE152766_family.soft.gz
   geo_mtx_glob: data/raw/geo/GSM*_mtx.tar.gz
-  # Data S3 from the publisher (Cell Press mmc3.zip), downloaded by hand and unzipped
+  # Data S3 has to be downloaded by hand (see README)
   data_s3: data/raw/paper/mmc3/SuppData3_complete.xltx
   proteome: data/raw/reference/Arabidopsis_thaliana.TAIR10.pep.all.fa.gz
   mate_hmm: data/raw/reference/PF01554_MatE.hmm.gz
@@ -28,9 +28,8 @@ processed:
   wt_atlas_counts: data/processed/wt_atlas_counts.h5ad
   wt_atlas_embedded: data/processed/wt_atlas_embedded.h5ad
 
-# Wild-type samples GEO marks "use for atlas: Yes" (Benfey lab). The three external
-# WT samples in the published atlas (dc1, dc2 from GSE123818; pp1 from GSE123013)
-# are not in the EBI object.
+# Wild-type samples marked "use for atlas" in GEO. dc1, dc2 and pp1 are also in the
+# published atlas but are only available as Seurat objects, so they are not used.
 samples:
   atlas_wt: [sc_1, sc_9_at, sc_10_at, sc_11, sc_12, sc_30, sc_31, sc_37, sc_40, sc_51, col0, tnw1, tnw2]
   wt_not_in_atlas: [sc_20, sc_21]
@@ -40,8 +39,7 @@ samples:
 
 seed: 0
 
-# Genes used to check that the rebuilt atlas reproduces published biology (step 03).
-# "expected" lists the celltype.anno value(s) where the gene is known to be highest.
+# Markers used in step 03, with the cell type(s) where each should be highest.
 known_markers:
   - {symbol: WOX5, gene_id: AT3G11260, expected: [Quiescent Center]}
   - {symbol: SCR, gene_id: AT3G54220, expected: [Endodermis, Quiescent Center]}
@@ -52,19 +50,18 @@ known_markers:
   - {symbol: APL, gene_id: AT1G79430, expected: [Protophloem, Metaphloem & Companion Cell]}
 
 reproduce_genes:
-  - {symbol: FRD3, gene_id: AT3G08040}   # expected: pericycle / vascular cylinder
-  - {symbol: TT12, gene_id: AT3G59030}   # expected: largely absent from root (seed coat)
+  - {symbol: FRD3, gene_id: AT3G08040}   # pericycle / stele
+  - {symbol: TT12, gene_id: AT3G59030}   # seed coat, should be mostly absent
 
-# MATE family identification (step 04)
 mate:
-  published_count: 56   # reference count used by the project owner (literature: 56-58)
-  min_full_length_aa: 300   # shorter GA hits are flagged as likely fragments
-  reference_ids: config/reference_mate_ids_56.txt   # owner's 56-gene list, compared by ID
-  # MATE genes with published functions: all must be recovered by the HMM search.
+  published_count: 56   # papers report 56-58 depending on annotation
+  min_full_length_aa: 300   # shorter hits are flagged as likely fragments
+  reference_ids: config/reference_mate_ids_56.txt   # the 56-gene list from my earlier work
+  # MATEs with a published function; the HMM search should find all of them
   known_mates:
     - {symbol: FRD3, gene_id: AT3G08040}
     - {symbol: TT12/DTX41, gene_id: AT3G59030}
-    - {symbol: DTX1, gene_id: AT2G04040}   # Li et al. 2002; Ensembl symbol DTX1
+    - {symbol: DTX1, gene_id: AT2G04040}
     - {symbol: EDS5, gene_id: AT4G39030}
     - {symbol: ALF5, gene_id: AT3G23560}
     - {symbol: DTX18, gene_id: AT3G23550}
@@ -72,16 +69,13 @@ mate:
     - {symbol: DTX50, gene_id: AT5G52050}
     - {symbol: ZRZ/BCD1, gene_id: AT1G58340}
 
-# MATE expression summaries (step 05)
 expression:
-  min_pct: 1.0     # "detected": >= this % of cells express it in at least one cell type
-  min_cells: 30    # smallest group (cell type x zone, or sample x cell type) summarised
+  min_pct: 1.0     # detected = expressed in at least this % of cells of some cell type
+  min_cells: 30    # smallest group that gets summarised
 
-# ML ranking of MATEs by association with root specialized metabolism (steps 06-07).
-# Gene IDs checked against Ensembl Plants r63 symbols/descriptions (2026-12-15).
-# Genes detected in < expression.min_pct % of cells in every cell type are dropped
-# automatically (e.g. S8H, CYP82C4, MYB72: Fe-deficiency induced; MYB29/76, BCAT4,
-# CYP83A1: aliphatic glucosinolate genes, mainly shoot). AOP2 is not functional in Col-0.
+# Pathway genes for steps 06-07. Genes that are not detected in the root get dropped
+# automatically (S8H, CYP82C4 and MYB72 need iron deficiency; MYB29/76, BCAT4 and
+# CYP83A1 are mostly shoot genes). AOP2 is left out because it is not functional in Col-0.
 ml:
   min_group_cells: 30
   cv_folds: 5
@@ -122,8 +116,7 @@ ml:
       - {symbol: CYP81F2, gene_id: AT5G57220}
       - {symbol: IGMT1, gene_id: AT1G21100}
       - {symbol: GGP1, gene_id: AT4G30530}
-  # Known pathway transporters: never used in training; the held-out test of whether the
-  # model ranks transporters of these pathways highly.
+  # Never used for training; used to test whether real pathway transporters rank high
   heldout_transporters:
     - {symbol: ABCG37/PDR9, gene_id: AT3G53480, pathway: coumarin}
     - {symbol: GTR1, gene_id: AT3G47960, pathway: glucosinolate}

@@ -1,58 +1,138 @@
-# Single-cell atlas of MATE transporters in the Arabidopsis root
+# MATE transporters in the Arabidopsis root at single-cell resolution
 
-Portfolio project (Raja Ram Kisku). It maps the Arabidopsis MATE (DTX) transporter family
-across root cell types and developmental trajectories in a public single-cell root atlas.
-It then builds and validates an ML model that ranks transporters by how strongly they are
-associated with root specialized-metabolism pathways. The model's outputs are
-**predictions**, and the validation section states how far they can be trusted.
+This project looks at where the MATE (DTX) transporter family is expressed across the
+cell types and developmental zones of the Arabidopsis root, using the public single-cell
+root atlas from Shahan et al. (2022). I then ask which MATEs share their expression
+pattern with known coumarin and glucosinolate pathway genes, train a classifier for that,
+and test how far its ranking can be trusted. The ranked MATEs are candidates for follow-up
+work, not confirmed pathway transporters.
 
-## Data and citation
+A one-page overview is in `results/figures/08_summary/summary_one_page.pdf`.
 
-- Shahan R, Hsu C-W, Nolan TM, *et al.* (2022) A single-cell Arabidopsis root atlas reveals
-  developmental trajectories in wild-type and cell identity mutants. *Dev Cell* 57:543-560.
+## Data
+
+- Shahan R, Hsu C-W, Nolan TM, et al. (2022) A single-cell Arabidopsis root atlas reveals
+  developmental trajectories in wild-type and cell identity mutants. Dev Cell 57:543-560.
   doi:[10.1016/j.devcel.2022.01.008](https://doi.org/10.1016/j.devcel.2022.01.008)
-- NCBI GEO [GSE152766](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152766):
-  per-sample filtered spliced/unspliced count matrices.
+- GEO [GSE152766](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152766): filtered
+  spliced and unspliced count matrices for each sample.
 - EBI Single Cell Expression Atlas
-  [E-GEOD-152766](https://www.ebi.ac.uk/gxa/sc/experiments/E-GEOD-152766): EBI's own
-  re-processing of the reads (Alevin, Ensembl 51 / TAIR10): filtered count matrix, cell
-  metadata with the authors' 12 cell-type labels.
-- Ensembl Plants release 63 TAIR10 proteome and Pfam PF01554 (MatE) HMM from InterPro.
-- Paper supplement, Data S3: the authors' per-cell metadata for the 110,427 wild-type atlas
-  cells, including `celltype.anno`, `time.anno` (developmental zone) and `consensus.time`.
-  Publisher sites block scripted downloads, so download `1-s2.0-S1534580722000338-mmc3.zip`
-  by hand from the article's supplementary material into `data/raw/paper/`, unzip it to
-  `data/raw/paper/mmc3/`, then run `python scripts/01_convert_data_s3.py`.
+  [E-GEOD-152766](https://www.ebi.ac.uk/gxa/sc/experiments/E-GEOD-152766): cell metadata and
+  a filtered count matrix. The project.h5ad on the EBI server is truncated (the HDF5 header
+  expects 9.35 GB but the file is 1.09 GB), so it is not used.
+- Data S3 from the paper: the authors' labels for all 110,427 wild-type atlas cells
+  (cell type, developmental zone, pseudotime). The publisher blocks scripted downloads, so
+  download `1-s2.0-S1534580722000338-mmc3.zip` from the article page, put it in
+  `data/raw/paper/` and unzip it to `data/raw/paper/mmc3/`.
+- Ensembl Plants release 63 TAIR10 proteome, and the Pfam PF01554 (MatE) profile from InterPro.
 
-Note: EBI's `E-GEOD-152766.project.h5ad` is truncated on the server (its HDF5 header expects
-9.35 GB but the file is 1.09 GB; checked 2026-12-12). This project uses EBI's filtered
-raw-count MatrixMarket files instead.
+`bash scripts/download_data.sh` downloads everything else (about 2.3 GB) into `data/raw/`,
+which is not tracked by git.
 
-`bash scripts/download_data.sh` fetches every input listed in
-`config/download_manifest.tsv` into `data/raw/`, which git ignores, and writes md5 checksums.
-The download is about 2.3 GB. Raw reads (PRJNA640389, about 310 GB) are not used.
-
-## Layout
-
-```
-config/       config.yaml (all paths and parameters), download_manifest.tsv
-scripts/      download_data.sh, then numbered analysis steps 01_, 02_, ...
-src/mate_atlas/  reusable functions (installed with `pip install -e .`)
-notebooks/    numbered narrative notebooks, executed top to bottom
-results/      figures/ and tables/ (small outputs only)
-data/         git-ignored: raw/, interim/, processed/, reference/
-```
-
-## Environment
+## How to run
 
 ```bash
 conda env create -f environment.yml
 conda activate mate-atlas
 pip install --no-deps --no-build-isolation -e .
+bash scripts/download_data.sh
+for s in scripts/0*.py; do python "$s"; done
 ```
 
-`environment.yml` pins the direct dependencies. `environment.lock.yml` is the full export.
-Versions used (solved 2026-12-15):
+All paths and parameters are in `config/config.yaml` and the random seed is fixed, so a
+rerun gives the same tables. Steps 02 and 03 need about 12 GB of RAM; the full run takes
+around half an hour on an 8-core desktop.
+
+| step | what it does |
+|---|---|
+| 01 | converts Data S3 to a plain table |
+| 02 | rebuilds the wild-type atlas from the GEO counts and the authors' labels |
+| 03 | embedding, clustering and checks against known results |
+| 04 | finds the MATE family with HMMER |
+| 05 | MATE expression by cell type and zone |
+| 06 | builds expression-pattern features for every detected gene |
+| 07 | trains and validates the models and ranks the MATEs |
+| 08 | draws the one-page summary |
+
+Code that is reused across steps is in `src/mate_atlas/`. Figures and tables are written to
+`results/`.
+
+## Results
+
+### Rebuilding the atlas
+
+I used 13 of the 16 wild-type samples in the published atlas (the other three are only
+available as Seurat objects), which gives 96,099 cells. For every cell, the UMI total
+from the GEO matrices is exactly the nCount_RNA in Data S3, so these are the same cells
+and counts the authors used.
+
+Clustering my own embedding recovers the authors' cell types well (median cluster purity
+0.96; ARI 0.45, which is lower mostly because cell types split by zone). Five of seven
+marker genes peak in the expected cell type. WOX5 peaks in cortex instead of the quiescent
+centre, and SMB peaks in the quiescent centre (a group of only 109 cells) ahead of the
+lateral root cap. FRD3 is found mainly in the phloem- and xylem-pole pericycle (about 7% of
+cells), and TT12 is close to absent (about 1% everywhere), both as expected.
+
+### The MATE family
+
+A search with the Pfam MatE profile at its gathering threshold finds 57 genes. One of
+them, AT2G04066, is a 171 amino acid fragment next to DTX1, which leaves 56 full-length
+genes. These 56 are the same genes, by ID, as the published family of 56, and all nine
+MATEs with a known function are among them. With plain E-value cutoffs the count ranges
+from 48 (E below 1e-50) to 57 (E below 1e-5).
+
+### Where MATEs are expressed
+
+43 of the 56 MATEs are detected (in at least 1% of the cells of some cell type). Many are
+specific to one cell type and the pattern repeats across samples. Examples are AT1G71140 in
+columella, AT2G34360 in protoxylem, AT1G33090 and AT1G33100 in trichoblasts, and FRD3 in
+the pericycle. Not being detected doesn't mean a gene is off, since 10x data miss many
+weakly expressed transcripts.
+
+### Ranking MATEs against pathway genes
+
+Each gene is described by its z-scored expression across 37 cell type x zone groups. The
+positives are the 25 pathway genes that are detected in the root (4 coumarin and 21
+glucosinolate genes), and the other 20,572 detected genes are negatives. The MATEs and
+three known pathway transporters (ABCG37/PDR9, GTR1 and GTR2) are never used for training.
+Results are from 20 repeats of stratified 5-fold cross-validation.
+
+| method | ROC-AUC | average precision |
+|---|---|---|
+| random forest | 0.81 (sd 0.10) | 0.155 (sd 0.135) |
+| centroid similarity, no ML | 0.75 (sd 0.11) | 0.112 (sd 0.122) |
+| logistic regression | 0.76 (sd 0.11) | 0.044 (sd 0.045) |
+| random scores | 0.48 | 0.0025 |
+
+The random forest does better than the simple centroid baseline in 73% of the paired
+folds, so the gain from ML is real but modest. Almost all of the signal comes from the
+glucosinolate genes (AUC 0.85). The coumarin genes reach only 0.60, which is close to
+chance, so the coumarin side of the model is not validated. The held-out transporters
+agree with this: GTR1 and GTR2 rank around the 94th percentile, but the coumarin exporter
+ABCG37 sits around the 32nd.
+
+Among the MATEs, FRD3, DTX18, AT4G22790 and AT1G33110 stay above the 65th percentile in 90%
+of the cross-validation models; the rest move around a lot between models
+(`results/tables/07_mate_candidate_ranking.tsv`). FRD3 comes out on top, but it is a known
+citrate transporter involved in iron transport. This shows what the model actually picks
+up: genes expressed in the same place as the pathway genes (here the pericycle and
+vasculature), not genes with the same function.
+
+### Limitations
+
+- Some of the "negative" genes are surely unknown pathway genes, so the precision values
+  are a lower bound.
+- Genes detected in only a few cells give noisy patterns; TT12, for example, is seen in at
+  most 1.8% of cells.
+- The seedlings were grown with enough iron, so the iron-deficiency coumarin genes (S8H,
+  CYP82C4, MYB72) are silent and could not be used.
+- The model measures co-location of expression. It says nothing about what a transporter
+  carries.
+
+## Environment
+
+Tested on Ubuntu 26.04 with an AMD Ryzen 7 5700X and 32 GB of RAM. `environment.yml` pins
+the direct dependencies and `environment.lock.yml` has the full export.
 
 | package | version | package | version |
 |---|---|---|---|
@@ -64,55 +144,3 @@ Versions used (solved 2026-12-15):
 | pandas | 3.1.2 | leidenalg | 0.12.0 |
 | h5py | 3.16.0 | umap-learn | 0.6.0 |
 | openpyxl | 3.1.5 | | |
-
-Analysis machine: Ubuntu 26.04, AMD Ryzen 7 5700X (8 cores), 32 GB RAM. Matrices stay sparse.
-
-## Status
-
-- [x] Inspect the available downloads
-- [x] Convert the authors' per-cell atlas annotations (Data S3)
-- [x] Rebuild the wild-type atlas (13 of 16 samples; 96,099 cells; UMI totals match Data S3 for every cell)
-- [x] Reproduce the atlas cell types, FRD3 in vascular/pericycle cells and TT12 largely absent from the root
-  (step 03; see results/tables/03_* and results/figures/03_reproduce_atlas/)
-- [x] Identify MATE genes (HMMER, Pfam MatE PF01554, gathering threshold): 57 genes, of which
-  56 are full-length and 1 (AT2G04066, 171 aa, next to DTX1) is a likely fragment; matches the
-  owner's 56-gene reference list exactly by gene ID. All 9 functionally characterised MATEs checked are recovered (step 04).
-- [x] MATE expression across cell types and developmental zones (step 05): 43 of 56 detected
-  (>= 1% of cells in some cell type); specificity (tau) and per-sample consistency in
-  results/tables/05_mate_specificity.tsv. Limits: 10x data miss lowly expressed genes, so
-  "not detected" is not "not expressed"; Quiescent Center (109 cells) never reaches 30 cells
-  per sample, so genes whose top cell type is QC have no per-sample support.
-- [x] ML ranking with held-out validation (steps 06-07; see below)
-- [x] One-page summary figure (step 08): results/figures/08_summary/summary_one_page.pdf
-
-## ML ranking of MATEs (steps 06-07): results and limits
-
-Question: which MATEs are expressed in the same root cell types and zones as known coumarin
-and glucosinolate pathway genes? Each gene's features are its z-scored mean expression across
-37 cell type x zone groups. 25 detected pathway genes are positives (4 coumarin,
-21 glucosinolate); 20,572 other detected genes are negatives. MATEs and three known pathway
-transporters are never trained on. Validation is 20 x repeated stratified 5-fold CV.
-
-| method | ROC-AUC | average precision (random = 0.0012) |
-|---|---|---|
-| random forest | 0.81 +/- 0.10 | 0.155 +/- 0.135 |
-| centroid similarity (no ML) | 0.75 +/- 0.11 | 0.112 +/- 0.122 |
-| logistic regression | 0.76 +/- 0.11 | 0.044 +/- 0.045 |
-| random | 0.48 | 0.0025 |
-
-- The random forest beats the no-ML baseline in 73% of the paired folds. That is a modest
-  gain, not a decisive one.
-- The signal comes from glucosinolate genes (out-of-fold AUC 0.85). For coumarin, with only
-  4 detected genes, AUC is 0.60, which is close to chance. The coumarin part is **not
-  validated**.
-- Held-out transporters: GTR1 and GTR2 rank at about the 94th percentile. The coumarin
-  exporter ABCG37/PDR9 ranks at about the 32nd, which is consistent with the point above.
-- MATE candidates (results/tables/07_mate_candidate_ranking.tsv): only FRD3, DTX18,
-  AT4G22790 and AT1G33110 stay above the 65th percentile in 90% of CV models. FRD3 ranks
-  first, but it is a known citrate/iron-mobilisation transporter. That shows what the model
-  really learns: shared *location* (here, pericycle and vasculature, where many indole
-  glucosinolate genes are expressed), not pathway function. All rankings are **candidates**.
-- Limitations: the negatives include unknown pathway genes (positive-unlabelled data), so
-  precision is a lower bound. Patterns of genes detected in few cells are noisy (for example,
-  TT12 is detected in at most 1.8% of cells). The seedlings were grown on standard media, so
-  Fe-deficiency-induced coumarin genes are silent.

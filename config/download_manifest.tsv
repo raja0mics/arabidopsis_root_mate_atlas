@@ -1,6 +1,5 @@
 # source	url	dest (relative to data/raw)
-# Note: EBI's E-GEOD-152766.project.h5ad (1.09 GB) is truncated on the server (HDF5 header
-# expects 9.35 GB; checked 2026-12-12), so the filtered raw-count MatrixMarket files are used instead.
+# The EBI project.h5ad is truncated on the server, so the filtered count matrix is used instead.
 ebi	https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-GEOD-152766/E-GEOD-152766.cell_metadata.tsv	ebi/E-GEOD-152766.cell_metadata.tsv
 ebi	https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-GEOD-152766/E-GEOD-152766.clusters.tsv	ebi/E-GEOD-152766.clusters.tsv
 ebi	https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-GEOD-152766/E-GEOD-152766.idf.txt	ebi/E-GEOD-152766.idf.txt

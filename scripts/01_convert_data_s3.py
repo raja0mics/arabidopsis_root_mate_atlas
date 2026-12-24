@@ -1,13 +1,10 @@
-"""Step 01: convert the paper's per-cell atlas metadata (Data S3) to a plain table.
+"""Convert the paper's per-cell metadata (Data S3) to a gzipped TSV.
 
-Why: Data S3 is the only small source of the authors' final annotations
-(celltype.anno, time.anno, consensus.time) for the 110,427 wild-type atlas cells.
-The Excel template is slow to read, so it is converted once to a gzipped TSV in
-data/interim/, and small summary tables go to results/tables/.
+Data S3 holds the authors' final labels (cell type, developmental zone, pseudotime)
+for the 110,427 wild-type atlas cells. The Excel file is slow to read, so it is
+converted once here.
 
-Source: Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008, Data S3.
-
-Usage: python scripts/01_convert_data_s3.py   (from the repository root)
+Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008
 """
 
 from mate_atlas.config import load_config, repo_path
@@ -29,7 +26,6 @@ def main() -> None:
     meta.to_csv(out_meta, sep="\t", index=False)
     legend.to_csv(tables / "data_s3_column_legend.tsv", sep="\t", index=False)
 
-    # Small summaries used to check the reproduction against the paper.
     by_sample = meta["orig.ident"].value_counts().rename_axis("sample").rename("n_cells")
     by_sample.to_csv(tables / "atlas_cells_per_sample.tsv", sep="\t")
     ct_zone = meta.pivot_table(
