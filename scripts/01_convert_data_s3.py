@@ -1,9 +1,5 @@
 """Convert the paper's per-cell metadata (Data S3) to a gzipped TSV.
 
-Data S3 holds the authors' final labels (cell type, developmental zone, pseudotime)
-for the 110,427 wild-type atlas cells. The Excel file is slow to read, so it is
-converted once here.
-
 Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008
 """
 
