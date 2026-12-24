@@ -20,6 +20,3 @@ __pycache__/
 .idea/
 .DS_Store
 .Rhistory
-
-# local notes
-CLAUDE.md
