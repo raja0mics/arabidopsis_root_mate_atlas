@@ -1,15 +1,3 @@
-"""Build the wild-type atlas from the GEO count matrices and the authors' labels.
-
-For each atlas sample the filtered counts are read (spliced + unspliced, as in the
-paper), cut down to the cells in Data S3, and given the authors' annotations. As a
-check, each cell's UMI total should equal the paper's nCount_RNA exactly.
-
-dc1, dc2 and pp1 are part of the published atlas but GEO only has them as large Seurat
-objects, so they are left out.
-
-Shahan et al. 2022, Dev Cell 57:543-560, doi:10.1016/j.devcel.2022.01.008; GEO GSE152766
-"""
-
 import glob
 
 import anndata as ad
